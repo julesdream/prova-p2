@@ -1,5 +1,5 @@
 Link do vídeo explicativo (máx. 10 min):
-COLE_AQUI_O_LINK_DO_VIDEO
+https://youtu.be/87EdQ3Uze0k
 
 Repositório no GitHub:
-COLE_AQUI_O_LINK_DO_REPOSITORIO
+https://github.com/julesdream/prova-p2.git
