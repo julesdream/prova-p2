@@ -1,0 +1,22 @@
+# MySQL 8 para desenvolvimento (opcional). Uso: docker compose up -d
+# A DATABASE_URL do backend/.env.example já aponta para este container.
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: voluntariado-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: '1234'
+      MYSQL_DATABASE: voluntariado
+    ports:
+      - '3306:3306'
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-uroot', '-p1234']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mysql_data:

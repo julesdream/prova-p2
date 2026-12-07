@@ -1,0 +1,62 @@
+// Modelo de dados do sistema de voluntariado (Prisma ORM + MySQL).
+// Documentação: https://www.prisma.io/docs/orm/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+/// Perfil de acesso do usuário. "admin" gerencia tudo; "user" consulta e inscreve voluntários.
+enum Role {
+  admin
+  user
+}
+
+/// Usuário que faz login no sistema (a senha é guardada com hash scrypt "salt:hash").
+model User {
+  id       Int    @id @default(autoincrement())
+  email    String @unique @db.VarChar(120)
+  password String @db.VarChar(255)
+  role     Role   @default(user)
+
+  @@map("users")
+}
+
+/// Evento social (doação de sangue, arrecadação de alimentos, mutirão ambiental...).
+model Event {
+  id             Int              @id @default(autoincrement())
+  title          String           @db.VarChar(120)
+  description    String?          @db.Text
+  event_date     DateTime         @db.Date
+  location       String           @db.VarChar(120)
+  max_volunteers Int              @default(10)
+  volunteers     EventVolunteer[]
+
+  @@map("events")
+}
+
+/// Pessoa que se voluntaria para os eventos.
+model Volunteer {
+  id     Int              @id @default(autoincrement())
+  name   String           @db.VarChar(120)
+  email  String           @unique @db.VarChar(120)
+  phone  String?          @db.VarChar(20)
+  events EventVolunteer[]
+
+  @@map("volunteers")
+}
+
+/// Inscrição de um voluntário em um evento (relação N:N).
+model EventVolunteer {
+  event_id     Int
+  volunteer_id Int
+  event        Event     @relation(fields: [event_id], references: [id], onDelete: Cascade)
+  volunteer    Volunteer @relation(fields: [volunteer_id], references: [id], onDelete: Cascade)
+
+  @@id([event_id, volunteer_id])
+  @@map("event_volunteers")
+}
